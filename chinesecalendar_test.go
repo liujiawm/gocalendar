@@ -46,6 +46,29 @@ func TestCalendar_LunarToGregorian(t *testing.T) {
 	t.Log(gd.Format(time.RFC3339))
 }
 
+func TestCalendar_LunarToGregorianDayBoundary(t *testing.T) {
+	c := NewCalendar(CalendarConfig{TimeZoneName: "Asia/Shanghai"})
+	for _, tc := range []struct {
+		year, month, day int
+		leap             bool
+		want             string
+	}{
+		{2024, 5, 1, false, "2024-06-06"},
+		{2024, 5, 5, false, "2024-06-10"},
+		{2024, 6, 1, false, "2024-07-06"},
+		{2020, 4, 14, false, "2020-05-06"},
+		{2020, 4, 14, true, "2020-06-05"},
+	} {
+		got, err := c.LunarToGregorian(tc.year, tc.month, tc.day, tc.leap)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if date := got.Format("2006-01-02"); date != tc.want {
+			t.Errorf("LunarToGregorian(%d, %d, %d, %t) = %s, want %s", tc.year, tc.month, tc.day, tc.leap, date, tc.want)
+		}
+	}
+}
+
 func TestCalendar_lunarToGregorian(t *testing.T) {
 	dc := DefaultCalendar()
 

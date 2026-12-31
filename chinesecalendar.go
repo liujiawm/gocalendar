@@ -447,7 +447,8 @@ func (c *Calendar) lunarToGregorian(ld LunarDate) (time.Time, error){
 		}
 	}
 
-	jd = math.Floor(jd) + 0.5
+	// 与农历月天数计算一致，按东八区的午夜划分朔日，再还原为儒略日。
+	jd = math.Floor(jd + 0.5 + cChineseTimeOffsetDays) - 0.5
 	return JdToTime(jd, c.loc), nil
 }
 
